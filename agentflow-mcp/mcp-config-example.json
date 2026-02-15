@@ -1,0 +1,13 @@
+{
+    "mcpServers": {
+        "agentflow": {
+            "command": "node",
+            "args": [
+                "C:\\Users\\barto\\Documents\\AgenticFrameWork\\agentflow-mcp\\build\\index.js"
+            ],
+            "env": {
+                "AGENTFLOW_WORKSPACE": "C:\\Users\\barto\\Documents\\AgenticFrameWork"
+            }
+        }
+    }
+}

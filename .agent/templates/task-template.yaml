@@ -1,0 +1,21 @@
+type: task_spec
+version: "1.0"
+task_id: "TASK-XXX"
+title: "Feature name"
+status: "CREATED"
+created_at: "2025-01-01T00:00:00Z"
+created_by: "human"
+
+spec:
+  description: |
+    What you want and why
+  
+  acceptance_criteria:
+    - "Testable criterion 1"
+    - "Testable criterion 2"
+  
+  technical_approach: ""
+  affected_files: []
+  risk_level: ""
+
+subtasks: []

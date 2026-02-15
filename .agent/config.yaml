@@ -1,0 +1,28 @@
+framework:
+  version: "1.0"
+  mode: "safe"  # safe | fast
+
+agents:
+  claude:
+    role: "architect,reviewer"
+    access: "subscription"  # Claude Code
+  
+  codex:
+    role: "implementer"
+    access: "subscription"  # Codex 5.3
+    max_files_per_task: 3
+  
+  manus:
+    role: "executor"
+    access: "subscription"  # Manus.im
+
+policy:
+  auto_approve_risk: "LOW"
+  require_human_risk: "MEDIUM"
+  max_test_retries: 2
+  test_timeout_minutes: 15
+
+budget_caps:
+  claude_api_daily_tokens: 0  # Only subscription
+  codex_api_daily_tokens: 0   # Only subscription
+  manus_api_daily_tokens: 0   # Only subscription

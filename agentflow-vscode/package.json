@@ -1,0 +1,49 @@
+{
+  "name": "agentflow",
+  "displayName": "AgentFlow",
+  "description": "AI agent orchestration for automated development",
+  "version": "1.0.0",
+  "publisher": "agentflow",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentflow.createTask",
+        "title": "AgentFlow: New Task"
+      },
+      {
+        "command": "agentflow.generateSpec",
+        "title": "AgentFlow: Generate Spec (Claude Code)"
+      },
+      {
+        "command": "agentflow.implementTask",
+        "title": "AgentFlow: Implement (Codex 5.3)"
+      },
+      {
+        "command": "agentflow.runTests",
+        "title": "AgentFlow: Run Tests (Manus)"
+      },
+      {
+        "command": "agentflow.reviewChanges",
+        "title": "AgentFlow: Review (Claude Code)"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^18.x",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "yaml": "^2.3.4"
+  }
+}

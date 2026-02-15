@@ -1,0 +1,28 @@
+# Node
+node_modules/
+npm-debug.log
+package-lock.json
+
+# TypeScript
+*.js
+*.js.map
+out/
+dist/
+
+# VS Code
+.vscode/*
+!.vscode/launch.json
+
+# Agent runtime
+.agent/tasks/*.yaml
+!.agent/tasks/.gitkeep
+.agent/evidence/
+.agent/reviews/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+*.log
