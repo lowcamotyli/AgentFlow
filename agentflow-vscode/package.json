@@ -7,32 +7,101 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Other"],
-  "activationEvents": ["onStartupFinished"],
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./out/extension.js",
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agentflow-explorer",
+          "title": "AgentFlow",
+          "icon": "$(robot)"
+        }
+      ]
+    },
+    "views": {
+      "agentflow-explorer": [
+        {
+          "id": "agentflow.tasks",
+          "name": "Active Tasks",
+          "type": "tree",
+          "icon": "checklist"
+        },
+        {
+          "id": "agentflow.dashboard",
+          "name": "Agent Dashboard",
+          "type": "webview",
+          "icon": "dashboard"
+        }
+      ]
+    },
     "commands": [
       {
         "command": "agentflow.createTask",
-        "title": "AgentFlow: New Task"
+        "title": "AgentFlow: New Task",
+        "icon": "$(add)"
       },
       {
         "command": "agentflow.generateSpec",
-        "title": "AgentFlow: Generate Spec (Claude Code)"
+        "title": "AgentFlow: Generate Spec (Claude Code)",
+        "icon": "$(file-code)"
       },
       {
         "command": "agentflow.implementTask",
-        "title": "AgentFlow: Implement (Codex 5.3)"
+        "title": "AgentFlow: Implement (Codex 5.3)",
+        "icon": "$(tools)"
       },
       {
         "command": "agentflow.runTests",
-        "title": "AgentFlow: Run Tests (Manus)"
+        "title": "AgentFlow: Run Tests (Manus)",
+        "icon": "$(beaker)"
       },
       {
         "command": "agentflow.reviewChanges",
-        "title": "AgentFlow: Review (Claude Code)"
+        "title": "AgentFlow: Review (Claude Code)",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "agentflow.openDashboard",
+        "title": "AgentFlow: Open Dashboard"
       }
-    ]
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "agentflow.createTask",
+          "when": "view == agentflow.tasks",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "agentflow.generateSpec",
+          "when": "view == agentflow.tasks",
+          "group": "inline"
+        },
+        {
+          "command": "agentflow.implementTask",
+          "when": "view == agentflow.tasks",
+          "group": "1_modification"
+        },
+        {
+          "command": "agentflow.runTests",
+          "when": "view == agentflow.tasks",
+          "group": "2_testing"
+        },
+        {
+          "command": "agentflow.reviewChanges",
+          "when": "view == agentflow.tasks",
+          "group": "3_review"
+        }
+      ]
+    }
   },
   "scripts": {
     "compile": "tsc -p ./",

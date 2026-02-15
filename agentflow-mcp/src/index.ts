@@ -516,13 +516,24 @@ See \`${task_id}-pipeline.log\` for full timeline.
 // ── Tool: run_auto_pipeline ────────────────────────────────────────────────
 // 🤖 FULL AUTOMATION — agents do the work, not humans
 
-function runShellCommand(cmd: string, cwd: string): Promise<string> {
+interface ShellResult {
+    output: string;
+    exitCode: number;
+}
+
+function runShellCommand(cmd: string, cwd: string): Promise<ShellResult> {
     return new Promise((resolve) => {
         exec(cmd, { cwd, timeout: 120_000, maxBuffer: 1024 * 1024 * 5 }, (error, stdout, stderr) => {
             if (error) {
-                resolve(`❌ Error: ${error.message}\nStderr: ${stderr}`);
+                resolve({
+                    output: `❌ Error: ${error.message}\nStderr: ${stderr}`,
+                    exitCode: (error as any).code ?? 1
+                });
             } else {
-                resolve(stdout.trim() || stderr.trim() || "(no output)");
+                resolve({
+                    output: stdout.trim() || stderr.trim() || "(no output)",
+                    exitCode: 0
+                });
             }
         });
     });
@@ -607,7 +618,8 @@ server.tool(
                 implementResult = await codexCli.implement(
                     title,
                     specResult || description,
-                    affected_files || []
+                    affected_files || [],
+                    WORKSPACE_ROOT
                 );
                 const implPath = path.join(TASKS_DIR, `${taskId}-IMPLEMENTATION.md`);
                 fs.writeFileSync(implPath, implementResult, "utf-8");
@@ -650,9 +662,10 @@ server.tool(
         let testPassed = true;
         if (test_command) {
             appendLog(`🧪 Step 4: Running tests: ${test_command}`);
-            testResult = await runShellCommand(test_command, WORKSPACE_ROOT);
-            testPassed = !testResult.includes("FAIL") && !testResult.includes("Error");
-            appendLog(testPassed ? `✅ Tests passed` : `❌ Tests failed`);
+            const testShellResult = await runShellCommand(test_command, WORKSPACE_ROOT);
+            testResult = testShellResult.output;
+            testPassed = testShellResult.exitCode === 0;
+            appendLog(testPassed ? `✅ Tests passed` : `❌ Tests failed (exit code: ${testShellResult.exitCode})`);
         } else {
             appendLog(`⏭️ Step 4: No test command provided, skipping`);
         }
@@ -663,7 +676,7 @@ server.tool(
             try {
                 if (await codexCli.isAvailable()) {
                     appendLog(`🔍 Step 5: Calling Codex for code review...`);
-                    reviewResult = await codexCli.reviewCode(title, implementResult);
+                    reviewResult = await codexCli.reviewCode(title, implementResult, WORKSPACE_ROOT);
                 } else {
                     appendLog(`🔍 Step 5: Calling Gemini for code review (fallback)...`);
                     reviewResult = await gemini.reviewCode(title, implementResult);

@@ -4,7 +4,8 @@ import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import * as path from "path";
 
 async function test() {
-    console.log("=== AgentFlow MCP Server — Pipeline Test ===\n");
+    console.log("=== AgentFlow MCP — Full Pipeline E2E Test ===");
+    console.log("All agents: Claude (spec) → Codex (implement+tests+review) → Manus (complex)\n");
 
     const transport = new StdioClientTransport({
         command: "node",
@@ -15,34 +16,39 @@ async function test() {
         },
     });
 
-    const client = new Client({ name: "test-client", version: "1.0.0" });
+    const client = new Client({ name: "e2e-test-client", version: "1.0.0" });
     await client.connect(transport);
-    console.log("✅ Connected to server\n");
+    console.log("✅ Connected to MCP server\n");
 
-    console.log("--- Test: run_auto_pipeline (Gemini Spec -> Gemini Implement) ---");
-    console.log("Note: Claude/Codex steps will accept fallback if CLIs are missing/unauth.\n");
+    console.log("--- Calling run_auto_pipeline with ALL agents ---\n");
 
+    const startTime = Date.now();
     const result = await client.request(
         {
             method: "tools/call",
             params: {
                 name: "run_auto_pipeline",
                 arguments: {
-                    title: "Create Hello World file",
-                    description: "Create a simple hello.txt file with 'Hello AgentFlow' content.",
-                    affected_files: ["hello.txt"],
-                    test_command: "type hello.txt",
+                    title: "Create Hello World Module",
+                    description:
+                        "Create a simple hello-world.js file in the workspace root that exports a greet(name) function returning 'Hello, <name>!' string. Also create a hello-world.test.js file with basic tests.",
+                    affected_files: ["hello-world.js", "hello-world.test.js"],
+                    test_command: "node hello-world.test.js",
+                    use_manus: false, // Skip Manus for speed — set true if you want
                 },
             },
         },
         CallToolResultSchema,
-        { timeout: 300_000 } // 5 minutes timeout
+        { timeout: 600_000 } // 10 minutes timeout
     );
 
+    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
     const log = (result.content as any)[0].text;
-    console.log(log);
 
-    console.log("\n=== TEST COMPLETE ===");
+    console.log("=== PIPELINE OUTPUT ===\n");
+    console.log(log);
+    console.log(`\n=== TEST COMPLETE (${elapsed}s) ===`);
+
     await client.close();
     process.exit(0);
 }

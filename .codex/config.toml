@@ -1,0 +1,15 @@
+# Project-level Codex CLI config for AgenticFrameWork
+# This configures Codex for automated pipeline usage.
+
+# Allow Codex to write files in the workspace
+sandbox_mode = "workspace-write"
+
+# Never ask for approval (non-interactive / CI mode)
+approval_mode = "never"
+
+# Model to use
+model = "gpt-5-codex"
+
+[tools]
+shell = true
+git = true
